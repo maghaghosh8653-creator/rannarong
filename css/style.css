@@ -403,3 +403,33 @@ body.modal-open {
 .account-initial{display:grid;place-items:center;background:linear-gradient(145deg,#173d2b,#3d7252);color:#fff;font-size:14px;font-weight:700}
 .account-email{display:block;min-width:0;max-width:145px;padding:0;border:0;background:transparent;color:var(--green);font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){.account-profile{max-width:150px;gap:7px;padding-right:8px}.account-avatar,.account-initial{width:30px;height:30px;flex-basis:30px}.account-email{max-width:100px;font-size:10px}.header-actions{gap:8px}}
+
+/* Mobile header: keep the complete RannaRong wordmark and language control visible */
+@media (max-width:700px){
+  .site-header{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;min-height:78px;height:auto;padding:8px 12px}
+  .site-header>.brand{display:flex;flex:0 1 176px;min-width:0;max-width:176px;gap:6px;overflow:visible}
+  .site-header .brand-mark{display:block;width:38px;height:38px;flex:0 0 38px}
+  .site-header .brand-name{display:block;flex:0 0 auto;min-width:0;font-size:18px;line-height:1.05;white-space:nowrap;letter-spacing:-.6px}
+  .site-header .brand-name small{display:block;font-size:9px;letter-spacing:.1em;line-height:1.35;margin-top:4px;white-space:nowrap}
+  .site-header .header-actions{display:flex;flex:1 1 auto;min-width:0;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto}
+  .site-header .language-switch{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;padding:8px 8px;font-size:10px;white-space:nowrap}
+  .site-header .account-profile{display:inline-flex;flex:0 1 145px;min-width:0;max-width:145px;gap:6px;padding:4px 8px 4px 4px}
+  .site-header .account-email{max-width:94px;min-width:0;font-size:10px}
+  .site-header .account-avatar,.site-header .account-initial{width:29px;height:29px;flex-basis:29px}
+  .site-header .header-login{font-size:10px;padding:7px 8px;white-space:nowrap}
+  .site-header .menu-toggle{display:flex;flex:0 0 34px;order:initial;margin:0;padding:6px;align-items:center;justify-content:center}
+  .site-header .main-nav{top:100%;left:0;right:0}
+}
+@media (max-width:420px){
+  .site-header{gap:4px;padding-left:8px;padding-right:8px}
+  .site-header>.brand{flex-basis:151px;max-width:151px;gap:5px}
+  .site-header .brand-mark{width:34px;height:34px;flex-basis:34px}
+  .site-header .brand-name{font-size:16px}
+  .site-header .brand-name small{font-size:8px}
+  .site-header .header-actions{gap:4px}
+  .site-header .language-switch{padding:7px 6px;font-size:9px}
+  .site-header .account-profile{max-width:112px;flex-basis:112px}
+  .site-header .account-email{max-width:66px;font-size:9px}
+  .site-header .account-avatar,.site-header .account-initial{width:26px;height:26px;flex-basis:26px}
+  .site-header .menu-toggle{flex-basis:30px;padding:4px}
+}
