@@ -14,7 +14,7 @@
   // Preserve the page the visitor wanted before authentication (for example admin.html).
   const params = new URLSearchParams(window.location.search);
   const requestedNext = params.get('next') || 'index.html';
-  const safeNext = /^(index|admin)\\.html$/.test(requestedNext) ? requestedNext : 'index.html';
+  const safeNext = /^(index|admin)\.html$/.test(requestedNext) ? requestedNext : 'index.html';
   const destination = new URL(safeNext, window.location.origin).href;
   let routing = false;
   function continueAfterLogin() {
