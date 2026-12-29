@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d2b">
+  <title>Admin Dashboard — RannaRong</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="rr-admin-page">
+  <header class="rr-admin-top">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" class="brand-mark"><span class="brand-name">Ranna<span>Rong</span><small>রান্নার রং</small></span></a>
+    <div class="rr-admin-top-actions"><span id="adminEmail">Checking admin access…</span><a href="index.html">View website ↗</a><button id="adminLogout" type="button">Log out</button></div>
+  </header>
+  <main class="rr-admin-main">
+    <div class="rr-admin-heading"><div><p class="rr-admin-kicker">RANNARONG MANAGEMENT</p><h1>Admin Dashboard</h1><p>Manage recipes, ingredients and cooking instructions.</p></div><button class="rr-admin-primary" id="newRecipeBtn" type="button">＋ Add recipe</button></div>
+    <p id="adminNotice" class="rr-admin-notice" role="status">Checking your account permissions…</p>
+    <section id="adminWorkspace" hidden>
+      <div class="rr-admin-stats"><article><span>Total recipes</span><strong id="totalRecipes">0</strong></article><article><span>Published</span><strong id="publishedRecipes">0</strong></article><article><span>Drafts</span><strong id="draftRecipes">0</strong></article></div>
+      <section class="rr-admin-panel">
+        <div class="rr-admin-list-heading"><div><h2>Recipes</h2><p>Only published recipes are intended for the public website.</p></div><input id="adminSearch" type="search" placeholder="Search recipes…"></div>
+        <div class="rr-admin-table-wrap"><table class="rr-admin-table"><thead><tr><th>Recipe</th><th>Category</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="recipeRows"><tr><td colspan="5">Loading recipes…</td></tr></tbody></table></div>
+      </section>
+    </section>
+  </main>
+  <div class="rr-admin-modal" id="recipeModal" hidden>
+    <div class="rr-admin-modal-backdrop" data-close-admin></div>
+    <section class="rr-admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="recipeFormTitle">
+      <div class="rr-admin-modal-head"><div><p class="rr-admin-kicker">RECIPE EDITOR</p><h2 id="recipeFormTitle">Add recipe</h2></div><button type="button" class="rr-admin-close" data-close-admin aria-label="Close">×</button></div>
+      <form id="recipeForm">
+        <input type="hidden" id="recipeId">
+        <div class="rr-admin-form-grid">
+          <label>Recipe title (English)<input id="titleEn" required maxlength="140"></label>
+          <label>Recipe title (বাংলা)<input id="titleBn" required maxlength="140"></label>
+          <label>URL slug<input id="recipeSlug" required maxlength="160" placeholder="example-recipe"></label>
+          <label>Category<select id="recipeCategory" required><option value="">Select category</option></select></label>
+          <label class="rr-admin-full">Image URL<input id="imageUrl" type="url" placeholder="https://…"></label>
+          <label class="rr-admin-full">Description (English)<textarea id="descriptionEn" rows="2"></textarea></label>
+          <label class="rr-admin-full">Description (বাংলা)<textarea id="descriptionBn" rows="2"></textarea></label>
+          <label>Preparation time (minutes)<input id="prepTime" type="number" min="0" value="0"></label>
+          <label>Cooking time (minutes)<input id="cookTime" type="number" min="0" value="0"></label>
+          <label>Difficulty<select id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+          <label>Servings<input id="servings" type="number" min="1" value="2"></label>
+          <label class="rr-admin-full">Ingredients — one per line: English | বাংলা | Quantity English | পরিমাণ বাংলা
+            <textarea id="ingredientsInput" rows="6" placeholder="Potatoes | আলু | 2 medium | ২টি মাঝারি"></textarea>
+          </label>
+          <label class="rr-admin-full">Cooking steps — one step per line: English | বাংলা
+            <textarea id="stepsInput" rows="6" placeholder="Wash and cut the potatoes. | আলু ধুয়ে কেটে নিন।"></textarea>
+          </label>
+        </div>
+        <label class="rr-admin-publish"><input id="isPublished" type="checkbox"> Publish this recipe on the website</label>
+        <div class="rr-admin-form-actions"><button type="button" class="rr-admin-secondary" data-close-admin>Cancel</button><button type="submit" class="rr-admin-primary" id="saveRecipeBtn">Save recipe</button></div>
+        <p id="recipeFormNotice" class="rr-admin-notice" role="status"></p>
+      </form>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
