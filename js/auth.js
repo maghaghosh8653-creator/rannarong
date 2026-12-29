@@ -11,6 +11,18 @@
     signupNotice.textContent = 'Connection could not be started. Please refresh and try again.';
     return;
   }
+  // Preserve the page the visitor wanted before authentication (for example admin.html).
+  const params = new URLSearchParams(window.location.search);
+  const requestedNext = params.get('next') || 'index.html';
+  const safeNext = /^(index|admin)\\.html$/.test(requestedNext) ? requestedNext : 'index.html';
+  const destination = new URL(safeNext, window.location.origin).href;
+  let routing = false;
+  function continueAfterLogin() {
+    if (routing) return;
+    routing = true;
+    window.location.replace(destination);
+  }
+
   const googleButton = document.getElementById('googleSignIn');
   const googleNotice = document.getElementById('googleNotice');
   if (googleButton) {
@@ -22,7 +34,7 @@
         const { error } = await client.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: window.location.origin + '/auth.html',
+            redirectTo: window.location.origin + '/auth.html?next=' + encodeURIComponent(safeNext),
             queryParams: { prompt: 'select_account' }
           }
         });
@@ -35,13 +47,15 @@
     });
   }
 
-  // Supabase returns here after Google has authenticated the user.
-  client.auth.getSession().then(({ data, error }) => {
-    if (error) return;
-    if (data.session && new URLSearchParams(window.location.search).has('code')) {
-      window.location.replace('index.html');
-    }
-  });
+  // Supabase completes the OAuth/email-confirmation callback and restores the session.
+  const isAuthCallback = params.has('code') || params.has('token_hash') ||
+    window.location.hash.includes('access_token=') || params.get('type') === 'signup';
+  if (isAuthCallback) {
+    client.auth.getSession().then(({ data, error }) => {
+      if (!error && data.session) continueAfterLogin();
+      else if (error) console.error('RannaRong sign-in callback:', error.message);
+    });
+  }
 
   const setBusy = (form, busy, label) => {
     const button = form.querySelector('button[type="submit"]');
@@ -64,7 +78,7 @@
       if (error) throw error;
       if (!data.session) throw new Error('Login could not be completed. Please try again.');
       message(loginNotice, 'Login successful! Taking you to RannaRong…');
-      window.location.assign('index.html');
+      continueAfterLogin();
     } catch (error) {
       const text = error.message || 'Login failed. Please check your details.';
       message(loginNotice, text.includes('Email not confirmed') ? 'Please confirm your email from the verification message first.' : text, true);
@@ -87,7 +101,7 @@
         const { error } = await client.auth.resend({
           type: 'signup',
           email,
-          options: { emailRedirectTo: window.location.origin + '/auth.html' }
+          options: { emailRedirectTo: window.location.origin + '/auth.html?next=' + encodeURIComponent(safeNext) }
         });
         if (error) throw error;
         message(loginNotice, 'A verification email request was sent. Check your Inbox, Spam and Promotions folders. If the address is already confirmed, you can log in normally.');
