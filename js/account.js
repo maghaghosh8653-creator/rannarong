@@ -7,12 +7,14 @@
   const avatar = document.getElementById('accountAvatar');
   const initial = document.getElementById('accountInitial');
   const emailLabel = document.getElementById('accountEmail');
+  const adminLink = document.getElementById('headerAdminLink');
   if (!client || !loginLink || !profile || !avatar || !initial || !emailLabel) return;
 
-  function renderAccount(user) {
+  async function renderAccount(user) {
     const email = user && user.email ? user.email : '';
     if (!email) {
       profile.hidden = true;
+      if (adminLink) adminLink.hidden = true;
       loginLink.hidden = false;
       avatar.removeAttribute('src');
       avatar.hidden = true;
@@ -39,6 +41,15 @@
     }
     profile.hidden = false;
     loginLink.hidden = true;
+    if (adminLink) {
+      adminLink.hidden = true;
+      try {
+        const { data, error } = await client.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle();
+        if (!error && data && data.user_id === user.id) adminLink.hidden = false;
+      } catch (error) {
+        console.warn('Could not verify admin shortcut:', error);
+      }
+    }
   }
 
   // Subscribe first, then read the persisted session to avoid missing auth changes.
