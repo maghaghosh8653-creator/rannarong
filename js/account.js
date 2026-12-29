@@ -56,7 +56,6 @@
   }
 
   // A local sign-out ends this browser session without deleting the user's account or data.
-  const logoutButton = document.getElementById('accountLogoutButton');
   if (logoutButton) {
     logoutButton.addEventListener('click', async () => {
       if (logoutButton.disabled) return;
