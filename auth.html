@@ -77,9 +77,7 @@
     signupTab.addEventListener('click',()=>show('signup'));
     document.querySelector('[data-open-signup]').addEventListener('click',()=>show('signup'));
     document.querySelector('[data-open-login]').addEventListener('click',()=>show('login'));
-    document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('loginNotice').textContent='Authentication will be connected in Step 2.';});
-    document.getElementById('signupForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('signupNotice').textContent='Account creation will be connected in Step 2.';});
-    document.getElementById('forgotPassword').addEventListener('click',()=>{document.getElementById('loginNotice').textContent='Password reset will be connected in Step 2.';});
+    document.getElementById('forgotPassword').addEventListener('click',()=>{document.getElementById('loginNotice').textContent='Password reset will be added in the next security step.';});
   })();
   </script>
 </body>
