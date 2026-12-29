@@ -433,3 +433,78 @@ body.modal-open {
   .site-header .account-avatar,.site-header .account-initial{width:26px;height:26px;flex-basis:26px}
   .site-header .menu-toggle{flex-basis:30px;padding:4px}
 }
+
+/* Refined mobile header: menu at the corner, brand centered, account controls at the opposite edge */
+@media (max-width:700px){
+  .site-header{
+    display:grid;
+    grid-template-columns:34px minmax(0,1fr) auto;
+    grid-template-rows:1fr;
+    align-items:center;
+    column-gap:7px;
+    min-height:76px;
+    height:auto;
+    padding:8px 12px;
+  }
+  .site-header>.menu-toggle{
+    grid-column:1;
+    grid-row:1;
+    justify-self:start;
+    align-self:center;
+    display:flex;
+    order:0;
+    width:32px;
+    height:38px;
+    flex:0 0 32px;
+    margin:0;
+    padding:5px;
+  }
+  .site-header>.brand{
+    grid-column:2;
+    grid-row:1;
+    justify-self:center;
+    display:flex;
+    align-items:center;
+    flex:0 1 auto;
+    width:auto;
+    max-width:100%;
+    min-width:0;
+    gap:6px;
+    margin:0;
+  }
+  .site-header .brand-mark{width:36px;height:36px;flex:0 0 36px}
+  .site-header .brand-name{font-size:18px;line-height:1.05;white-space:nowrap}
+  .site-header .brand-name small{display:block;font-size:9px;line-height:1.3;margin-top:4px;white-space:nowrap}
+  .site-header>.header-actions{
+    grid-column:3;
+    grid-row:1;
+    justify-self:end;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex:0 1 auto;
+    min-width:0;
+    width:auto;
+    margin:0;
+    gap:5px;
+  }
+  .site-header .language-switch{display:inline-flex;align-items:center;flex:0 0 auto;padding:7px 7px;font-size:9px;white-space:nowrap}
+  .site-header .account-profile{display:inline-flex;flex:0 1 116px;width:116px;max-width:116px;min-width:0;gap:5px;padding:4px 6px 4px 4px}
+  .site-header .account-avatar,.site-header .account-initial{width:27px;height:27px;flex-basis:27px}
+  .site-header .account-email{display:block;max-width:74px;min-width:0;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .site-header .header-login{font-size:9px;padding:7px 6px;white-space:nowrap}
+  .site-header .main-nav{top:100%;left:0;right:0;z-index:30}
+}
+@media (max-width:420px){
+  .site-header{grid-template-columns:29px minmax(0,1fr) auto;column-gap:4px;padding:7px 8px;min-height:68px}
+  .site-header>.menu-toggle{width:28px;height:34px;flex-basis:28px;padding:4px}
+  .site-header>.brand{gap:4px}
+  .site-header .brand-mark{width:31px;height:31px;flex-basis:31px}
+  .site-header .brand-name{font-size:15px;letter-spacing:-.4px}
+  .site-header .brand-name small{font-size:8px;margin-top:3px}
+  .site-header>.header-actions{gap:4px}
+  .site-header .language-switch{padding:6px 5px;font-size:8px}
+  .site-header .account-profile{width:94px;max-width:94px;flex-basis:94px;gap:4px;padding:3px 5px 3px 3px}
+  .site-header .account-avatar,.site-header .account-initial{width:25px;height:25px;flex-basis:25px}
+  .site-header .account-email{max-width:57px;font-size:8px}
+}
