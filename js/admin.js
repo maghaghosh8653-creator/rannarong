@@ -7,8 +7,23 @@ const msg=(el,s,bad=false)=>{el.textContent=s;el.classList.toggle('error',bad);}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function init(){
  if(!db){msg(notice,'Supabase connection unavailable. Refresh the page.',true);return;}
- const {data:{session},error}=await db.auth.getSession();
- if(error||!session){location.replace('auth.html');return;}
+ // Wait briefly for Supabase to finish restoring an OAuth callback/session before redirecting.
+ let session=null;
+ const existing=await db.auth.getSession();
+ session=existing.data?.session||null;
+ if(!session){
+   msg(notice,'Finishing sign-in…');
+   session=await new Promise(resolve=>{
+     let finished=false;
+     const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);subscription?.data?.subscription?.unsubscribe();resolve(value||null);};
+     const {data:subscription}=db.auth.onAuthStateChange((event,nextSession)=>{
+       if(nextSession&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED'))finish(nextSession);
+     });
+     const timer=setTimeout(()=>finish(null),9000);
+     db.auth.getSession().then(({data})=>{if(data?.session)finish(data.session);}).catch(()=>finish(null));
+   });
+ }
+ if(!session){location.replace('auth.html?next=admin.html');return;}
  user=session.user;$('adminEmail').textContent=user.email||'Admin';
  const {data:allowed,error:checkError}=await db.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  if(checkError){msg(notice,'Admin check failed: '+checkError.message,true);return;}
