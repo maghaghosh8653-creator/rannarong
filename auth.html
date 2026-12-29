@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d2b">
+  <meta name="description" content="Sign in or create your RannaRong account.">
+  <title>Login / Sign Up — RannaRong</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+  <header class="auth-header">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" class="brand-mark"><span class="brand-name">Ranna<span>Rong</span><small>রান্নার রং</small></span></a>
+    <a class="auth-home-link" href="index.html">← <span data-en="Back to home" data-bn="হোমে ফিরে যান">Back to home</span></a>
+  </header>
+  <main class="auth-layout">
+    <section class="auth-welcome">
+      <div class="eyebrow light"><span></span><span data-en="WELCOME TO OUR TABLE" data-bn="আমাদের রান্নাঘরে স্বাগতম">WELCOME TO OUR TABLE</span></div>
+      <h1 data-en="Good food tastes<br><em>better together.</em>" data-bn="একসঙ্গে থাকলে<br><em>স্বাদ আরও বাড়ে।</em>">Good food tastes<br><em>better together.</em></h1>
+      <p data-en="Sign in to keep your favourite recipes close and make every meal a little more special." data-bn="আপনার পছন্দের রেসিপিগুলো এক জায়গায় রাখতে RannaRong-এ সাইন ইন করুন।">Sign in to keep your favourite recipes close and make every meal a little more special.</p>
+      <div class="auth-welcome-mark">✳ <span>R</span></div>
+    </section>
+    <section class="auth-card" aria-label="Account access">
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="loginTab" type="button" role="tab" aria-selected="true" aria-controls="loginPanel" data-en="Log in" data-bn="লগ ইন">Log in</button>
+        <button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false" aria-controls="signupPanel" data-en="Create account" data-bn="অ্যাকাউন্ট তৈরি">Create account</button>
+      </div>
+      <div id="loginPanel" class="auth-panel">
+        <p class="auth-eyebrow" data-en="YOUR KITCHEN, YOUR SPACE" data-bn="আপনার রান্নাঘর, আপনার জায়গা">YOUR KITCHEN, YOUR SPACE</p>
+        <h2 data-en="Welcome back" data-bn="আবার স্বাগতম">Welcome back</h2>
+        <p class="auth-subtitle" data-en="Enter your details to continue." data-bn="চালিয়ে যেতে আপনার তথ্য দিন।">Enter your details to continue.</p>
+        <form id="loginForm">
+          <label for="loginEmail" data-en="Email address" data-bn="ইমেল ঠিকানা">Email address</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="loginPassword" data-en="Password" data-bn="পাসওয়ার্ড">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <div class="auth-form-row"><span></span><button class="auth-text-button" type="button" id="forgotPassword" data-en="Forgot password?" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot password?</button></div>
+          <button class="button button-primary auth-submit" type="submit" data-en="Log in" data-bn="লগ ইন করুন">Log in</button>
+          <p class="auth-notice" id="loginNotice" aria-live="polite"></p>
+        </form>
+        <p class="auth-switch-copy"><span data-en="New to RannaRong?" data-bn="RannaRong-এ নতুন?">New to RannaRong?</span> <button type="button" class="auth-text-button" data-open-signup data-en="Create an account" data-bn="অ্যাকাউন্ট তৈরি করুন">Create an account</button></p>
+      </div>
+      <div id="signupPanel" class="auth-panel" hidden>
+        <p class="auth-eyebrow" data-en="JOIN THE RANNARONG FAMILY" data-bn="RANNARONG পরিবারের অংশ হোন">JOIN THE RANNARONG FAMILY</p>
+        <h2 data-en="Create your account" data-bn="আপনার অ্যাকাউন্ট তৈরি করুন">Create your account</h2>
+        <p class="auth-subtitle" data-en="Save recipes and build your personal kitchen collection." data-bn="রেসিপি সংরক্ষণ করুন এবং নিজের রান্নার সংগ্রহ তৈরি করুন।">Save recipes and build your personal kitchen collection.</p>
+        <form id="signupForm">
+          <label for="signupName" data-en="Your name" data-bn="আপনার নাম">Your name</label>
+          <input id="signupName" type="text" autocomplete="name" placeholder="Your full name" required>
+          <label for="signupEmail" data-en="Email address" data-bn="ইমেল ঠিকানা">Email address</label>
+          <input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="signupPassword" data-en="Create password (minimum 8 characters)" data-bn="পাসওয়ার্ড তৈরি করুন (কমপক্ষে ৮ অক্ষর)">Create password (minimum 8 characters)</label>
+          <input id="signupPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+          <button class="button button-primary auth-submit" type="submit" data-en="Create account" data-bn="অ্যাকাউন্ট তৈরি করুন">Create account</button>
+          <p class="auth-notice" id="signupNotice" aria-live="polite"></p>
+        </form>
+        <p class="auth-switch-copy"><span data-en="Already have an account?" data-bn="আগে থেকেই অ্যাকাউন্ট আছে?">Already have an account?</span> <button type="button" class="auth-text-button" data-open-login data-en="Log in" data-bn="লগ ইন করুন">Log in</button></p>
+      </div>
+      <p class="auth-security-note">🔒 <span data-en="Your account details are protected. Never share your password." data-bn="আপনার অ্যাকাউন্টের তথ্য সুরক্ষিত রাখুন। পাসওয়ার্ড কাউকে দেবেন না।">Your account details are protected. Never share your password.</span></p>
+    </section>
+  </main>
+  <script>
+  (() => {
+    const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
+    const loginPanel=document.getElementById('loginPanel'), signupPanel=document.getElementById('signupPanel');
+    function show(which){
+      const login=which==='login';
+      loginPanel.hidden=!login; signupPanel.hidden=login;
+      loginTab.classList.toggle('active',login); signupTab.classList.toggle('active',!login);
+      loginTab.setAttribute('aria-selected',String(login)); signupTab.setAttribute('aria-selected',String(!login));
+    }
+    loginTab.addEventListener('click',()=>show('login'));
+    signupTab.addEventListener('click',()=>show('signup'));
+    document.querySelector('[data-open-signup]').addEventListener('click',()=>show('signup'));
+    document.querySelector('[data-open-login]').addEventListener('click',()=>show('login'));
+    document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('loginNotice').textContent='Authentication will be connected in Step 2.';});
+    document.getElementById('signupForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('signupNotice').textContent='Account creation will be connected in Step 2.';});
+    document.getElementById('forgotPassword').addEventListener('click',()=>{document.getElementById('loginNotice').textContent='Password reset will be connected in Step 2.';});
+  })();
+  </script>
+</body>
+</html>
