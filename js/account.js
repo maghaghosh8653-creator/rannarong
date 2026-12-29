@@ -52,6 +52,26 @@
     }
   }
 
+  // A local sign-out ends this browser session without deleting the user's account or data.
+  const logoutButton = document.getElementById('accountLogoutButton');
+  if (logoutButton) {
+    logoutButton.addEventListener('click', async () => {
+      if (logoutButton.disabled) return;
+      logoutButton.disabled = true;
+      logoutButton.setAttribute('aria-busy', 'true');
+      try {
+        const { error } = await client.auth.signOut({ scope: 'local' });
+        if (error) throw error;
+        window.location.replace('auth.html?next=index.html');
+      } catch (error) {
+        console.error('RannaRong sign-out failed:', error);
+        logoutButton.disabled = false;
+        logoutButton.removeAttribute('aria-busy');
+        window.alert('Could not sign out right now. Please check your connection and try again.');
+      }
+    });
+  }
+
   // Subscribe first, then read the persisted session to avoid missing auth changes.
   client.auth.onAuthStateChange((_event, session) => {
     renderAccount(session ? session.user : null);
