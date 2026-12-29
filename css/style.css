@@ -529,10 +529,10 @@ body.modal-open {
 .account-logout:disabled{opacity:.6;cursor:wait}
 .account-logout[hidden]{display:none!important}
 @media(max-width:700px){
-  .site-header .account-logout{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;gap:0;font-size:0}
-  .site-header .account-logout::first-letter{font-size:16px}
-  .site-header .account-logout span{display:none}
+  /* Keep the sign-out icon visible on compact mobile headers. */
+  .site-header .account-logout{display:inline-flex;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;gap:0;font-size:17px;line-height:1;color:#8b4c31;flex:0 0 32px}
+  .site-header .account-logout span{display:none!important}
 }
 @media(max-width:420px){
-  .site-header .account-logout{width:27px;min-width:27px;height:27px;min-height:27px}
+  .site-header .account-logout{width:29px;min-width:29px;height:29px;min-height:29px;flex-basis:29px;font-size:16px}
 }
