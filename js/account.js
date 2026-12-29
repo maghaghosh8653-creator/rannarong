@@ -8,6 +8,7 @@
   const initial = document.getElementById('accountInitial');
   const emailLabel = document.getElementById('accountEmail');
   const adminLink = document.getElementById('headerAdminLink');
+  const logoutButton = document.getElementById('accountLogoutButton');
   if (!client || !loginLink || !profile || !avatar || !initial || !emailLabel) return;
 
   async function renderAccount(user) {
@@ -15,6 +16,7 @@
     if (!email) {
       profile.hidden = true;
       if (adminLink) adminLink.hidden = true;
+      if (logoutButton) logoutButton.hidden = true;
       loginLink.hidden = false;
       avatar.removeAttribute('src');
       avatar.hidden = true;
@@ -40,6 +42,7 @@
       initial.hidden = false;
     }
     profile.hidden = false;
+    if (logoutButton) logoutButton.hidden = false;
     loginLink.hidden = true;
     if (adminLink) {
       adminLink.hidden = true;
