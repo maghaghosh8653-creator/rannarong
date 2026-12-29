@@ -41,6 +41,7 @@
           <div class="auth-form-row"><span></span><button class="auth-text-button" type="button" id="forgotPassword" data-en="Forgot password?" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot password?</button></div>
           <button class="button button-primary auth-submit" type="submit" data-en="Log in" data-bn="লগ ইন করুন">Log in</button>
           <p class="auth-notice" id="loginNotice" aria-live="polite"></p>
+          <button class="auth-text-button" id="resendVerification" type="button">Resend verification email</button>
         </form>
         <p class="auth-switch-copy"><span data-en="New to RannaRong?" data-bn="RannaRong-এ নতুন?">New to RannaRong?</span> <button type="button" class="auth-text-button" data-open-signup data-en="Create an account" data-bn="অ্যাকাউন্ট তৈরি করুন">Create an account</button></p>
       </div>
@@ -63,6 +64,9 @@
       <p class="auth-security-note">🔒 <span data-en="Your account details are protected. Never share your password." data-bn="আপনার অ্যাকাউন্টের তথ্য সুরক্ষিত রাখুন। পাসওয়ার্ড কাউকে দেবেন না।">Your account details are protected. Never share your password.</span></p>
     </section>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
   <script>
   (() => {
     const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
