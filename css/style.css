@@ -516,3 +516,23 @@ body.modal-open {
 .header-admin-link[hidden]{display:none!important}
 @media(max-width:700px){.site-header .header-admin-link{padding:7px 8px;font-size:10px;gap:3px}}
 @media(max-width:420px){.site-header .header-admin-link{padding:6px 6px;font-size:9px}}
+
+
+/* Compact sign-out action beside the signed-in account */
+.account-logout{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:34px;padding:7px 11px;border:1px solid #d9c8b7;border-radius:999px;
+  background:#fffaf1;color:#8b4c31;font:700 11px/1 var(--sans);
+  cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s;
+}
+.account-logout:hover{background:#f6eadb;border-color:#c99b78}
+.account-logout:disabled{opacity:.6;cursor:wait}
+.account-logout[hidden]{display:none!important}
+@media(max-width:700px){
+  .site-header .account-logout{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;gap:0;font-size:0}
+  .site-header .account-logout::first-letter{font-size:16px}
+  .site-header .account-logout span{display:none}
+}
+@media(max-width:420px){
+  .site-header .account-logout{width:27px;min-width:27px;height:27px;min-height:27px}
+}
