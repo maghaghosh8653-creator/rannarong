@@ -389,3 +389,9 @@ body.modal-open {
 [hidden]{display:none!important}
 @media(max-width:800px){.auth-layout{grid-template-columns:1fr;max-width:580px;padding:28px 18px 45px;gap:20px}.auth-welcome{min-height:230px;padding:28px}.auth-welcome h1{font-size:36px;margin:15px 0 10px}.auth-welcome>p{font-size:13px;margin:0}.auth-welcome-mark{font-size:80px}.auth-welcome-mark span{font-size:55px}.auth-card{padding:25px 21px}.auth-header{height:72px;padding:0 18px}.header-login{padding:9px 12px}}
 @media(max-width:420px){.auth-welcome{min-height:205px}.auth-welcome h1{font-size:30px}.auth-tabs{margin-bottom:24px}.auth-panel h2{font-size:27px}}
+
+
+/* Signed-in account indicator in the site header */
+.account-email{display:inline-flex;align-items:center;max-width:220px;padding:10px 13px;border:1px solid #d9d2c5;border-radius:30px;color:var(--green);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffaf1}
+.account-email[hidden]{display:none}
+@media(max-width:700px){.account-email{max-width:125px;padding:8px 10px;font-size:10px}.header-actions{gap:8px}}
