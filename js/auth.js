@@ -11,6 +11,38 @@
     signupNotice.textContent = 'Connection could not be started. Please refresh and try again.';
     return;
   }
+  const googleButton = document.getElementById('googleSignIn');
+  const googleNotice = document.getElementById('googleNotice');
+  if (googleButton) {
+    googleButton.addEventListener('click', async () => {
+      googleButton.disabled = true;
+      googleNotice.textContent = 'Opening Google sign-in…';
+      googleNotice.style.color = '#244d38';
+      try {
+        const { error } = await client.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin + '/auth.html',
+            queryParams: { prompt: 'select_account' }
+          }
+        });
+        if (error) throw error;
+      } catch (error) {
+        googleNotice.textContent = error.message || 'Google sign-in could not start. Please try again.';
+        googleNotice.style.color = '#a33b2f';
+        googleButton.disabled = false;
+      }
+    });
+  }
+
+  // Supabase returns here after Google has authenticated the user.
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) return;
+    if (data.session && new URLSearchParams(window.location.search).has('code')) {
+      window.location.replace('index.html');
+    }
+  });
+
   const setBusy = (form, busy, label) => {
     const button = form.querySelector('button[type="submit"]');
     button.disabled = busy;
