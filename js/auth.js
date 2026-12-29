@@ -39,6 +39,35 @@
       setBusy(loginForm, false, 'Log in');
     }
   });
+  const resendButton = document.getElementById('resendVerification');
+  if (resendButton) {
+    resendButton.addEventListener('click', async () => {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      if (!email) {
+        message(loginNotice, 'Enter your email address above first, then click Resend verification email.', true);
+        document.getElementById('loginEmail').focus();
+        return;
+      }
+      resendButton.disabled = true;
+      const originalText = resendButton.textContent;
+      resendButton.textContent = 'Sending…';
+      try {
+        const { error } = await client.auth.resend({
+          type: 'signup',
+          email,
+          options: { emailRedirectTo: window.location.origin + '/auth.html' }
+        });
+        if (error) throw error;
+        message(loginNotice, 'A verification email request was sent. Check your Inbox, Spam and Promotions folders. If the address is already confirmed, you can log in normally.');
+      } catch (error) {
+        message(loginNotice, error.message || 'Could not resend the verification email. Please wait a little and try again.', true);
+      } finally {
+        resendButton.disabled = false;
+        resendButton.textContent = originalText;
+      }
+    });
+  }
+
   signupForm.addEventListener('submit', async event => {
     event.preventDefault();
     message(signupNotice, '');
