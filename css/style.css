@@ -508,3 +508,11 @@ body.modal-open {
   .site-header .account-avatar,.site-header .account-initial{width:25px;height:25px;flex-basis:25px}
   .site-header .account-email{max-width:57px;font-size:8px}
 }
+
+
+/* Admin-only shortcut in the public site header */
+.header-admin-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border:1px solid #b9c9b7;border-radius:24px;background:#173d2b;color:#fffaf1;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(23,61,43,.12);transition:background .2s,transform .2s}
+.header-admin-link:hover{background:#28583e;transform:translateY(-1px)}
+.header-admin-link[hidden]{display:none!important}
+@media(max-width:700px){.site-header .header-admin-link{padding:7px 8px;font-size:10px;gap:3px}}
+@media(max-width:420px){.site-header .header-admin-link{padding:6px 6px;font-size:9px}}
