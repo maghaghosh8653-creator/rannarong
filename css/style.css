@@ -356,3 +356,36 @@ body.modal-open {
     padding-left: max(10.5%, calc((100% - 1180px) / 2));
   }
 }
+
+/* RannaRong account access — Step 1: responsive interface */
+.header-login{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border:1px solid var(--line);border-radius:3px;color:var(--green);font-size:13px;font-weight:700;text-decoration:none}
+.auth-page{min-height:100vh;background:var(--cream)}
+.auth-header{height:86px;padding:0 clamp(22px,6vw,88px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.auth-home-link{color:var(--green);font-size:14px;text-decoration:none;font-weight:600}
+.auth-layout{min-height:calc(100vh - 86px);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,520px);gap:clamp(30px,7vw,100px);align-items:center;max-width:1240px;margin:auto;padding:65px clamp(22px,7vw,90px)}
+.auth-welcome{position:relative;min-height:500px;padding:clamp(30px,5vw,65px);display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:var(--green);color:#fff;border-radius:5px}
+.auth-welcome h1{font:700 clamp(38px,5vw,64px)/1.12 var(--serif);margin:25px 0 18px;max-width:540px}
+.auth-welcome h1 em{color:#e8b27e;font-weight:600}
+.auth-welcome>p{max-width:430px;color:#e5e8df;line-height:1.8;font-size:15px}
+.auth-welcome-mark{position:absolute;right:28px;bottom:0;font-size:130px;color:#ffffff18;line-height:1}
+.auth-welcome-mark span{font:700 90px var(--serif);color:#e8b27e}
+.auth-card{background:#fff;padding:clamp(25px,4vw,46px);border:1px solid var(--line);box-shadow:0 18px 55px #2436290c;border-radius:5px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:32px}
+.auth-tab{padding:14px 8px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 14px var(--sans);cursor:pointer}
+.auth-tab.active{color:var(--green);border-color:var(--orange)}
+.auth-eyebrow{font-size:10px;letter-spacing:2px;color:var(--orange);font-weight:700;margin:0 0 12px}
+.auth-panel h2{font:700 32px var(--serif);color:var(--green);margin:0 0 8px}
+.auth-subtitle{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 25px}
+.auth-panel form label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin:17px 0 8px}
+.auth-panel input{width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:14px var(--sans);outline:none}
+.auth-panel input:focus{border-color:var(--green);box-shadow:0 0 0 3px #173d2b12}
+.auth-form-row{display:flex;justify-content:space-between;align-items:center;margin:12px 0 20px}
+.auth-text-button{border:0;padding:0;background:none;color:var(--green2);font:700 12px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.auth-submit{width:100%;justify-content:center;margin-top:22px;min-height:49px;cursor:pointer}
+.auth-switch-copy{font-size:12px;color:var(--muted);text-align:center;margin:23px 0 0}
+.auth-switch-copy .auth-text-button{margin-left:4px}
+.auth-notice{min-height:16px;color:var(--green2);font-size:12px;line-height:1.5}
+.auth-security-note{border-top:1px solid var(--line);padding-top:18px;margin:24px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:800px){.auth-layout{grid-template-columns:1fr;max-width:580px;padding:28px 18px 45px;gap:20px}.auth-welcome{min-height:230px;padding:28px}.auth-welcome h1{font-size:36px;margin:15px 0 10px}.auth-welcome>p{font-size:13px;margin:0}.auth-welcome-mark{font-size:80px}.auth-welcome-mark span{font-size:55px}.auth-card{padding:25px 21px}.auth-header{height:72px;padding:0 18px}.header-login{padding:9px 12px}}
+@media(max-width:420px){.auth-welcome{min-height:205px}.auth-welcome h1{font-size:30px}.auth-tabs{margin-bottom:24px}.auth-panel h2{font-size:27px}}
