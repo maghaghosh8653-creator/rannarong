@@ -35,6 +35,59 @@
     {id:'dal',name:'Dal Tadka',bn:'ডাল তড়কা',category:'vegetarian',time:'30 min',level:'Easy',tag:'Everyday favourite',image:'https://www.hall12canteen.in/images/dal-tadka.jpg',desc:'Comforting yellow lentils finished with a sizzling garlic and cumin tempering.',descBn:'রসুন ও জিরের ফোড়নে সুগন্ধি আরামদায়ক ডাল তড়কা।',serves:4,ingredients:['1 cup mixed lentils','1 tomato','1 onion','Garlic and cumin','Turmeric, chilli and coriander'],ingredientsBn:['১ কাপ মিশ্র ডাল','১টি টমেটো','১টি পেঁয়াজ','রসুন ও জিরে','হলুদ, লঙ্কা ও ধনেপাতা'],steps:['Wash and pressure-cook lentils with turmeric until soft.','Sauté onion, tomato and spices.','Mix cooked lentils into the masala and simmer.','Heat ghee; fry cumin, garlic and dried chilli.','Pour tempering over dal and garnish with coriander.'],stepsBn:['ডাল ধুয়ে হলুদ দিয়ে নরম করে সিদ্ধ করুন।','পেঁয়াজ, টমেটো ও মশলা ভাজুন।','সিদ্ধ ডাল মিশিয়ে ফুটিয়ে নিন।','ঘিয়ে জিরে, রসুন ও শুকনো লঙ্কা ভাজুন।','ডালের ওপর ফোড়ন দিয়ে ধনেপাতা দিন।']}
   ];
 
+  // Load published recipes from Supabase and merge them with the built-in starter recipes.
+  // The public page previously rendered only this hard-coded array, so admin-created
+  // recipes could be saved and published successfully yet never appear on the homepage.
+  async function loadPublishedRecipes(){
+    const db=window.rannaRongSupabase;
+    if(!db)return;
+    try{
+      const [categoryResult,recipeResult]=await Promise.all([
+        db.from('categories').select('id,slug,name_en,name_bn'),
+        db.from('recipes').select('id,category_id,slug,title_en,title_bn,description_en,description_bn,image_url,prep_time,cook_time,difficulty,servings,is_published').eq('is_published',true).order('created_at',{ascending:false})
+      ]);
+      if(categoryResult.error)throw categoryResult.error;
+      if(recipeResult.error)throw recipeResult.error;
+      const categoryById=new Map((categoryResult.data||[]).map(c=>[String(c.id),c]));
+      const published=(recipeResult.data||[]).map(row=>{
+        const category=categoryById.get(String(row.category_id));
+        const rawCategory=(category?.slug||category?.name_en||'').toLowerCase();
+        const categoryKey=rawCategory.includes('dessert')||rawCategory.includes('sweet')?'dessert':rawCategory.includes('veget')?'vegetarian':rawCategory.includes('indian')?'indian':'bengali';
+        return {
+          id:'db-'+row.id,dbId:row.id,name:row.title_en||row.slug,bn:row.title_bn||row.title_en||row.slug,
+          category:categoryKey,time:(Number(row.prep_time||0)+Number(row.cook_time||0))+' min',
+          level:row.difficulty||'Easy',tag:category?.name_en||'RannaRong recipe',
+          image:row.image_url||recipeImageFallback,desc:row.description_en||'',descBn:row.description_bn||row.description_en||'',
+          serves:Number(row.servings||2),ingredients:[],ingredientsBn:[],steps:[],stepsBn:[]
+        };
+      });
+      if(published.length){
+        const ids=published.map(r=>r.dbId);
+        const [ingredientResult,stepResult]=await Promise.all([
+          db.from('ingredients').select('recipe_id,ingredient_en,ingredient_bn,quantity_en,quantity_bn,sort_order').in('recipe_id',ids).order('sort_order'),
+          db.from('recipe_steps').select('recipe_id,instruction_en,instruction_bn,step_number').in('recipe_id',ids).order('step_number')
+        ]);
+        if(ingredientResult.error)throw ingredientResult.error;
+        if(stepResult.error)throw stepResult.error;
+        for(const recipe of published){
+          const ing=(ingredientResult.data||[]).filter(x=>String(x.recipe_id)===String(recipe.dbId));
+          const steps=(stepResult.data||[]).filter(x=>String(x.recipe_id)===String(recipe.dbId));
+          recipe.ingredients=ing.map(x=>[x.quantity_en,x.ingredient_en].filter(Boolean).join(' '));
+          recipe.ingredientsBn=ing.map(x=>[x.quantity_bn,x.ingredient_bn].filter(Boolean).join(' '));
+          recipe.steps=steps.map(x=>x.instruction_en||'').filter(Boolean);
+          recipe.stepsBn=steps.map(x=>x.instruction_bn||x.instruction_en||'').filter(Boolean);
+        }
+      }
+      // Keep built-in recipes available while adding admin-managed recipes.
+      const existing=new Set(recipes.map(r=>r.id));
+      recipes.push(...published.filter(r=>!existing.has(r.id)));
+      renderCards();
+    }catch(error){
+      console.error('Could not load published RannaRong recipes:',error);
+      showToast('Some recipes could not be loaded. Please refresh.');
+    }
+  }
+
   function showToast(message) { toast.textContent=message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),2500); }
   function t(en,bn){return language==='bn'?bn:en;}
   function renderCards(){
@@ -75,4 +128,5 @@
   // Make the category CTA reliably jump to the full category cards.
   const discover=$('.center-action a');if(discover)discover.addEventListener('click',e=>{e.preventDefault();$('#categories').scrollIntoView({behavior:'smooth'});showToast(t('Choose a category to explore its recipes.','রেসিপি দেখতে একটি বিভাগ বেছে নিন।'));});
   setLanguage('en');
+  loadPublishedRecipes();
 })();
