@@ -22,6 +22,14 @@
     <p id="adminNotice" class="rr-admin-notice" role="status">Checking your account permissions…</p>
     <section id="adminWorkspace" hidden>
       <div class="rr-admin-stats"><article><span>Total recipes</span><strong id="totalRecipes">0</strong></article><article><span>Published</span><strong id="publishedRecipes">0</strong></article><article><span>Drafts</span><strong id="draftRecipes">0</strong></article></div>
+      <section class="rr-admin-panel rr-order-settings">
+        <div class="rr-admin-list-heading"><div><h2>WhatsApp Order Settings</h2><p>Customers can order any published recipe directly through WhatsApp.</p></div></div>
+        <form id="orderSettingsForm" class="rr-order-settings-form">
+          <label>WhatsApp number (with country code)<input id="orderWhatsappNumber" type="tel" inputmode="tel" placeholder="+91 9883642683" value="+91 9883642683" required></label>
+          <label class="rr-order-toggle"><input id="ordersEnabled" type="checkbox" checked> Enable Order Now buttons on all published recipes</label>
+          <div class="rr-order-actions"><button class="rr-admin-primary" id="saveOrderSettings" type="submit">Save order settings</button><span id="orderSettingsNotice" class="rr-order-notice" role="status"></span></div>
+        </form>
+      </section>
       <section class="rr-admin-panel">
         <div class="rr-admin-list-heading"><div><h2>Recipes</h2><p>Only published recipes are intended for the public website.</p></div><input id="adminSearch" type="search" placeholder="Search recipes…"></div>
         <div class="rr-admin-table-wrap"><table class="rr-admin-table"><thead><tr><th>Recipe</th><th>Category</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="recipeRows"><tr><td colspan="5">Loading recipes…</td></tr></tbody></table></div>
