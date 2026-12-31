@@ -2,6 +2,8 @@
   'use strict';
   let language = 'en';
   let activeFilter = 'all';
+  let orderWhatsappNumber = '919883642683';
+  let ordersEnabled = true;
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
   const grid = $('#recipeGrid');
@@ -98,12 +100,45 @@
     }
   }
 
+  async function loadOrderSettings(){
+    const db=window.rannaRongSupabase;
+    if(!db)return;
+    try{
+      const {data,error}=await db.from('site_settings').select('key,value').in('key',['whatsapp_order_number','orders_enabled']);
+      if(error)throw error;
+      const settings=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
+      const number=String(settings.whatsapp_order_number||orderWhatsappNumber).replace(/\\D/g,'');
+      if(number.length>=10&&number.length<=15)orderWhatsappNumber=number;
+      ordersEnabled=settings.orders_enabled!=='false';
+      renderCards();
+    }catch(error){
+      // Keep the approved default number available until the optional settings table is installed.
+      console.warn('WhatsApp settings unavailable; using default order number.',error);
+    }
+  }
+  function orderUrl(recipe){
+    const message=[
+      'Hello RannaRong! I would like to place an order.',
+      '',
+      'Recipe: '+recipe.name+' ('+recipe.bn+')',
+      'Quantity: ',
+      'Customer name: ',
+      'Delivery address: ',
+      'Special instructions: '
+    ].join('\\n');
+    return 'https://wa.me/'+orderWhatsappNumber+'?text='+encodeURIComponent(message);
+  }
+  function openOrder(recipe){
+    if(!ordersEnabled){showToast(t('Online orders are currently unavailable.','এই মুহূর্তে অর্ডার নেওয়া হচ্ছে না।'));return;}
+    window.open(orderUrl(recipe),'_blank','noopener,noreferrer');
+  }
+
   function showToast(message) { toast.textContent=message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),2500); }
   function t(en,bn){return language==='bn'?bn:en;}
   function renderCards(){
     const query=search.value.trim().toLocaleLowerCase();
     const visible=recipes.filter(r=>(activeFilter==='all'||r.category===activeFilter)&&(!query||[r.name,r.bn,r.desc,r.descBn,r.tag].join(' ').toLocaleLowerCase().includes(query)));
-    grid.innerHTML=visible.map(r=>`<article class="recipe-card" data-category="${r.category}"><div class="recipe-photo"><img src="${r.image}" alt="${r.name}" loading="lazy"><span class="recipe-tag">${r.tag}</span><button class="save-button" data-save="${r.id}" aria-label="Save ${r.name}">♡</button></div><div class="recipe-body"><div class="recipe-meta"><span>◷ ${r.time.toUpperCase()}</span><span>${r.level.toUpperCase()}</span></div><h3>${r.name} <span>${r.bn}</span></h3><p>${t(r.desc,r.descBn)}</p><button class="recipe-link" data-open-recipe="${r.id}">${t('View recipe ↗','রেসিপি দেখুন ↗')}</button></div></article>`).join('');
+    grid.innerHTML=visible.map(r=>`<article class="recipe-card" data-category="${r.category}"><div class="recipe-photo"><img src="${r.image}" alt="${r.name}" loading="lazy"><span class="recipe-tag">${r.tag}</span><button class="save-button" data-save="${r.id}" aria-label="Save ${r.name}">♡</button></div><div class="recipe-body"><div class="recipe-meta"><span>◷ ${r.time.toUpperCase()}</span><span>${r.level.toUpperCase()}</span></div><h3>${r.name} <span>${r.bn}</span></h3><p>${t(r.desc,r.descBn)}</p><button class="recipe-link" data-open-recipe="${r.id}">${t('View recipe ↗','রেসিপি দেখুন ↗')}</button>${ordersEnabled?'<button class="rr-order-button" data-order-recipe="'+r.id+'">'+t('Order Now via WhatsApp','WhatsApp-এ অর্ডার করুন')+'</button>':''}</div></article>`).join('');
     $('#noResults').hidden=visible.length>0;
     $$('img',grid).forEach(bindImageFallback);
   }
@@ -130,13 +165,14 @@
   function closeModal(){const m=$('#recipeModal');if(m){m.hidden=true;document.body.classList.remove('modal-open');}}
   function openRecipe(id){
     const r=recipes.find(x=>x.id===id);if(!r)return;ensureModal();const ingredients=t(r.ingredients,r.ingredientsBn),steps=t(r.steps,r.stepsBn);
-    $('#rrModalContent').innerHTML=`<img class="rr-modal-image" src="${r.image}" alt="${r.name}"><div class="rr-modal-copy"><div class="eyebrow"><span></span>${r.tag}</div><h2 id="rrTitle">${language==='bn'?r.bn:r.name}</h2><p class="rr-description">${t(r.desc,r.descBn)}</p><div class="rr-facts"><span>◷ ${r.time}</span><span>${t('Difficulty','কঠিনতা')}: ${t(r.level,r.level==='Easy'?'সহজ':'মাঝারি')}</span><span>${t('Serves','পরিবেশন')}: ${r.serves}</span></div><h3>${t('Ingredients','উপকরণ')}</h3><ul class="rr-ingredients">${ingredients.map(x=>`<li>${x}</li>`).join('')}</ul><h3>${t('Method','রান্নার পদ্ধতি')}</h3><ol class="rr-steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol><button class="button button-primary rr-print" id="printRecipe">${t('Print recipe','রেসিপি প্রিন্ট করুন')} ↗</button></div>`;
+    $('#rrModalContent').innerHTML=`<img class="rr-modal-image" src="${r.image}" alt="${r.name}"><div class="rr-modal-copy"><div class="eyebrow"><span></span>${r.tag}</div><h2 id="rrTitle">${language==='bn'?r.bn:r.name}</h2><p class="rr-description">${t(r.desc,r.descBn)}</p><div class="rr-facts"><span>◷ ${r.time}</span><span>${t('Difficulty','কঠিনতা')}: ${t(r.level,r.level==='Easy'?'সহজ':'মাঝারি')}</span><span>${t('Serves','পরিবেশন')}: ${r.serves}</span></div><h3>${t('Ingredients','উপকরণ')}</h3><ul class="rr-ingredients">${ingredients.map(x=>`<li>${x}</li>`).join('')}</ul><h3>${t('Method','রান্নার পদ্ধতি')}</h3><ol class="rr-steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol><button class="button button-primary rr-print" id="printRecipe">${t('Print recipe','রেসিপি প্রিন্ট করুন')} ↗</button>${ordersEnabled?'<button class="rr-order-button rr-modal-order" id="rrOrderNow">'+t('Order Now via WhatsApp','WhatsApp-এ অর্ডার করুন')+'</button>':''}</div>`;
     bindImageFallback($('.rr-modal-image'));
-    $('#recipeModal').hidden=false;document.body.classList.add('modal-open');$('#printRecipe').addEventListener('click',()=>window.print());
+    $('#recipeModal').hidden=false;document.body.classList.add('modal-open');$('#printRecipe').addEventListener('click',()=>window.print());const orderButton=$('#rrOrderNow');if(orderButton)orderButton.addEventListener('click',()=>openOrder(r));
   }
-  grid.addEventListener('click',e=>{const open=e.target.closest('[data-open-recipe]');if(open){openRecipe(open.dataset.openRecipe);return;}const save=e.target.closest('[data-save]');if(save){const id=save.dataset.save;let fav=JSON.parse(localStorage.getItem('rr-favourites')||'[]');fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];localStorage.setItem('rr-favourites',JSON.stringify(fav));save.classList.toggle('saved',fav.includes(id));save.textContent=fav.includes(id)?'♥':'♡';showToast(t('Favourites saved on this device.','এই ডিভাইসে পছন্দের তালিকায় রাখা হয়েছে।'));}});
+  grid.addEventListener('click',e=>{const order=e.target.closest('[data-order-recipe]');if(order){const recipe=recipes.find(x=>x.id===order.dataset.orderRecipe);if(recipe)openOrder(recipe);return;}const open=e.target.closest('[data-open-recipe]');if(open){openRecipe(open.dataset.openRecipe);return;}const save=e.target.closest('[data-save]');if(save){const id=save.dataset.save;let fav=JSON.parse(localStorage.getItem('rr-favourites')||'[]');fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];localStorage.setItem('rr-favourites',JSON.stringify(fav));save.classList.toggle('saved',fav.includes(id));save.textContent=fav.includes(id)?'♥':'♡';showToast(t('Favourites saved on this device.','এই ডিভাইসে পছন্দের তালিকায় রাখা হয়েছে।'));}});
   // Make the category CTA reliably jump to the full category cards.
   const discover=$('.center-action a');if(discover)discover.addEventListener('click',e=>{e.preventDefault();$('#categories').scrollIntoView({behavior:'smooth'});showToast(t('Choose a category to explore its recipes.','রেসিপি দেখতে একটি বিভাগ বেছে নিন।'));});
   setLanguage('en');
   loadPublishedRecipes();
+  loadOrderSettings();
 })();
