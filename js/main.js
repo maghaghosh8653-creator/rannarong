@@ -78,9 +78,10 @@
           recipe.stepsBn=steps.map(x=>x.instruction_bn||x.instruction_en||'').filter(Boolean);
         }
       }
-      // Keep built-in recipes available while adding admin-managed recipes.
-      const existing=new Set(recipes.map(r=>r.id));
-      recipes.push(...published.filter(r=>!existing.has(r.id)));
+      // Once Supabase responds successfully, the database is the source of truth.
+      // Do not keep the hard-coded starter list visible: it bypasses is_published
+      // and can make unpublished recipes appear on the public website.
+      recipes.splice(0,recipes.length,...published);
       renderCards();
     }catch(error){
       console.error('Could not load published RannaRong recipes:',error);
