@@ -84,22 +84,55 @@ $('recipeRows').addEventListener('click',async e=>{
  if(del){const x=recipes.find(x=>String(x.id)===del.dataset.del);if(!x||!confirm('Delete '+x.title_en+'? Ingredients and steps will also be deleted.'))return;const {error}=await db.from('recipes').delete().eq('id',x.id);if(error){msg(notice,error.message,true);return;}await load();}
 });
 document.querySelectorAll('[data-close-admin]').forEach(x=>x.addEventListener('click',()=>$('recipeModal').hidden=true));
+function withSaveTimeout(promise, stage, ms=30000){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(stage+' is taking too long. Check your connection and the recipe list before retrying.')),ms);})
+ ]).finally(()=>clearTimeout(timer));
+}
 $('recipeForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=$('saveRecipeBtn');btn.disabled=true;msg($('recipeFormNotice'),'Saving…');
+ e.preventDefault();
+ const btn=$('saveRecipeBtn');
+ if(btn.disabled)return;
+ const originalText=btn.textContent;
+ btn.disabled=true;btn.textContent='Saving…';
+ const formNotice=$('recipeFormNotice');
  try{
- const ing=parse($('ingredientsInput').value,2,'Ingredient').map((p,i)=>({ingredient_en:p[0],ingredient_bn:p[1],quantity_en:p[2]||null,quantity_bn:p[3]||null,sort_order:i+1}));
- const steps=parse($('stepsInput').value,2,'Step').map((p,i)=>({step_number:i+1,instruction_en:p[0],instruction_bn:p[1]}));
- const slug=$('recipeSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
- if(!slug)throw Error('Enter a valid English URL slug.');
- const payload={category_id:$('recipeCategory').value||null,slug,title_en:$('titleEn').value.trim(),title_bn:$('titleBn').value.trim(),description_en:$('descriptionEn').value.trim()||null,description_bn:$('descriptionBn').value.trim()||null,image_url:$('imageUrl').value.trim()||null,prep_time:Number($('prepTime').value)||0,cook_time:Number($('cookTime').value)||0,difficulty:$('difficulty').value,servings:Number($('servings').value)||2,is_published:$('isPublished').checked,created_by:user.id,updated_at:new Date().toISOString()};
- const id=$('recipeId').value;let result=id?await db.from('recipes').update(payload).eq('id',id).select('id').single():await db.from('recipes').insert(payload).select('id').single();
- if(result.error)throw result.error;const rid=result.data.id;
- if(id){const [a,b]=await Promise.all([db.from('ingredients').delete().eq('recipe_id',rid),db.from('recipe_steps').delete().eq('recipe_id',rid)]);if(a.error||b.error)throw(a.error||b.error);}
- if(ing.length){const r=await db.from('ingredients').insert(ing.map(x=>({...x,recipe_id:rid})));if(r.error)throw r.error;}
- if(steps.length){const r=await db.from('recipe_steps').insert(steps.map(x=>({...x,recipe_id:rid})));if(r.error)throw r.error;}
- $('recipeModal').hidden=true;await load();
- }catch(err){msg($('recipeFormNotice'),err.message||'Save failed.',true);}
- finally{btn.disabled=false;}
+  msg(formNotice,'Checking recipe details…');
+  const ing=parse($('ingredientsInput').value,2,'Ingredient').map((p,i)=>({ingredient_en:p[0],ingredient_bn:p[1],quantity_en:p[2]||null,quantity_bn:p[3]||null,sort_order:i+1}));
+  const steps=parse($('stepsInput').value,2,'Step').map((p,i)=>({step_number:i+1,instruction_en:p[0],instruction_bn:p[1]}));
+  const slug=$('recipeSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
+  if(!slug)throw Error('Enter a valid English URL slug.');
+  const payload={category_id:$('recipeCategory').value||null,slug,title_en:$('titleEn').value.trim(),title_bn:$('titleBn').value.trim(),description_en:$('descriptionEn').value.trim()||null,description_bn:$('descriptionBn').value.trim()||null,image_url:$('imageUrl').value.trim()||null,prep_time:Number($('prepTime').value)||0,cook_time:Number($('cookTime').value)||0,difficulty:$('difficulty').value,servings:Number($('servings').value)||2,is_published:$('isPublished').checked,created_by:user.id,updated_at:new Date().toISOString()};
+  const id=$('recipeId').value;
+  msg(formNotice,'Saving recipe information…');
+  const result=await withSaveTimeout(id?db.from('recipes').update(payload).eq('id',id).select('id').single():db.from('recipes').insert(payload).select('id').single(),'Recipe save');
+  if(result.error)throw result.error;
+  const rid=result.data.id;
+  if(id){
+   msg(formNotice,'Updating ingredients and cooking steps…');
+   const [a,b]=await withSaveTimeout(Promise.all([db.from('ingredients').delete().eq('recipe_id',rid),db.from('recipe_steps').delete().eq('recipe_id',rid)]),'Recipe detail update');
+   if(a.error||b.error)throw(a.error||b.error);
+  }
+  if(ing.length){
+   msg(formNotice,'Saving ingredients…');
+   const r=await withSaveTimeout(db.from('ingredients').insert(ing.map(x=>({...x,recipe_id:rid}))),'Ingredient save');
+   if(r.error)throw r.error;
+  }
+  if(steps.length){
+   msg(formNotice,'Saving cooking steps…');
+   const r=await withSaveTimeout(db.from('recipe_steps').insert(steps.map(x=>({...x,recipe_id:rid}))),'Cooking-step save');
+   if(r.error)throw r.error;
+  }
+  msg(formNotice,'Recipe saved. Refreshing dashboard…');
+  await withSaveTimeout(load(),'Dashboard refresh');
+  $('recipeModal').hidden=true;
+ }catch(err){
+  msg(formNotice,err?.message||'Save failed. Please try again.',true);
+ }finally{
+  btn.disabled=false;btn.textContent=originalText;
+ }
 });
 $('adminLogout').addEventListener('click',async()=>{await db.auth.signOut();location.replace('auth.html');});
 init().catch(e=>msg(notice,e.message||'Could not open dashboard.',true));
