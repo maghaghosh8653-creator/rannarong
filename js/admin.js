@@ -47,7 +47,7 @@ async function loadOrderSettings(){
 $('orderSettingsForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const button=$('saveOrderSettings'),status=$('orderSettingsNotice');
- const digits=$('orderWhatsappNumber').value.replace(/\\D/g,'');
+ const digits=$('orderWhatsappNumber').value.replace(/\D/g,'');
  if(digits.length<10||digits.length>15){status.textContent='Enter a valid number with country code.';status.classList.add('error');return;}
  button.disabled=true;status.classList.remove('error');status.textContent='Saving…';
  try{
