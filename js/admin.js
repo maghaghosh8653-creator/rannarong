@@ -28,8 +28,41 @@ async function init(){
  const {data:allowed,error:checkError}=await db.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  if(checkError){msg(notice,'Admin check failed: '+checkError.message,true);return;}
  if(!allowed){msg(notice,'Access denied: this account is not listed as an administrator.',true);return;}
- $('adminWorkspace').hidden=false;await load();
+ $('adminWorkspace').hidden=false;await loadOrderSettings();await load();
 }
+async function loadOrderSettings(){
+ const input=$('orderWhatsappNumber'),toggle=$('ordersEnabled'),status=$('orderSettingsNotice');
+ if(!input||!toggle)return;
+ try{
+  const {data,error}=await db.from('site_settings').select('key,value').in('key',['whatsapp_order_number','orders_enabled']);
+  if(error)throw error;
+  const settings=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
+  input.value=settings.whatsapp_order_number||'+91 9883642683';
+  toggle.checked=settings.orders_enabled!=='false';
+ }catch(error){
+  status.textContent='Settings table needs setup in Supabase (see supabase-order-settings.sql). Default number is ready for orders.';
+  status.classList.add('error');
+ }
+}
+$('orderSettingsForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=$('saveOrderSettings'),status=$('orderSettingsNotice');
+ const digits=$('orderWhatsappNumber').value.replace(/\\D/g,'');
+ if(digits.length<10||digits.length>15){status.textContent='Enter a valid number with country code.';status.classList.add('error');return;}
+ button.disabled=true;status.classList.remove('error');status.textContent='Saving…';
+ try{
+  const values=[
+   {key:'whatsapp_order_number',value:digits},
+   {key:'orders_enabled',value:String($('ordersEnabled').checked)}
+  ];
+  const {error}=await db.from('site_settings').upsert(values,{onConflict:'key'});
+  if(error)throw error;
+  status.textContent='Order settings saved successfully.';
+ }catch(error){
+  status.textContent='Could not save settings: '+error.message;
+  status.classList.add('error');
+ }finally{button.disabled=false;}
+});
 async function load(){
  msg(notice,'Loading dashboard…');
  const [c,r]=await Promise.all([
