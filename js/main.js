@@ -107,7 +107,7 @@
       const {data,error}=await db.from('site_settings').select('key,value').in('key',['whatsapp_order_number','orders_enabled']);
       if(error)throw error;
       const settings=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
-      const number=String(settings.whatsapp_order_number||orderWhatsappNumber).replace(/\\D/g,'');
+      const number=String(settings.whatsapp_order_number||orderWhatsappNumber).replace(/\D/g,'');
       if(number.length>=10&&number.length<=15)orderWhatsappNumber=number;
       ordersEnabled=settings.orders_enabled!=='false';
       renderCards();
@@ -125,7 +125,7 @@
       'Customer name: ',
       'Delivery address: ',
       'Special instructions: '
-    ].join('\\n');
+    ].join('\n');
     return 'https://wa.me/'+orderWhatsappNumber+'?text='+encodeURIComponent(message);
   }
   function openOrder(recipe){
