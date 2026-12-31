@@ -53,12 +53,21 @@
         const category=categoryById.get(String(row.category_id));
         const rawCategory=(category?.slug||category?.name_en||'').toLowerCase();
         const categoryKey=rawCategory.includes('dessert')||rawCategory.includes('sweet')?'dessert':rawCategory.includes('veget')?'vegetarian':rawCategory.includes('indian')?'indian':'bengali';
+        const norm=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+        const candidates=[row.slug,row.title_en,row.title_bn].map(norm).filter(Boolean);
+        const fallback=recipes.find(item=>{
+          const keys=[item.id,item.name,item.bn].map(norm);
+          return candidates.some(candidate=>keys.includes(candidate));
+        });
         return {
           id:'db-'+row.id,dbId:row.id,name:row.title_en||row.slug,bn:row.title_bn||row.title_en||row.slug,
           category:categoryKey,time:(Number(row.prep_time||0)+Number(row.cook_time||0))+' min',
-          level:row.difficulty||'Easy',tag:category?.name_en||'RannaRong recipe',
-          image:row.image_url||recipeImageFallback,desc:row.description_en||'',descBn:row.description_bn||row.description_en||'',
-          serves:Number(row.servings||2),ingredients:[],ingredientsBn:[],steps:[],stepsBn:[]
+          level:row.difficulty||fallback?.level||'Easy',tag:category?.name_en||fallback?.tag||'RannaRong recipe',
+          image:row.image_url||fallback?.image||recipeImageFallback,
+          desc:row.description_en||fallback?.desc||'',descBn:row.description_bn||fallback?.descBn||row.description_en||'',
+          serves:Number(row.servings||fallback?.serves||2),
+          ingredients:fallback?.ingredients||[],ingredientsBn:fallback?.ingredientsBn||[],
+          steps:fallback?.steps||[],stepsBn:fallback?.stepsBn||[]
         };
       });
       if(published.length){
