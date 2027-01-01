@@ -137,7 +137,8 @@
   function t(en,bn){return language==='bn'?bn:en;}
   function renderCards(){
     const query=search.value.trim().toLocaleLowerCase();
-    const visible=recipes.filter(r=>(activeFilter==='all'||r.category===activeFilter)&&(!query||[r.name,r.bn,r.desc,r.descBn,r.tag].join(' ').toLocaleLowerCase().includes(query)));
+    const matching=recipes.filter(r=>(activeFilter==='all'||r.category===activeFilter)&&(!query||[r.name,r.bn,r.desc,r.descBn,r.tag].join(' ').toLocaleLowerCase().includes(query)));
+    const visible=document.body.classList.contains('rr-guest-mode')?matching.slice(0,4):matching;
     grid.innerHTML=visible.map(r=>`<article class="recipe-card" data-category="${r.category}"><div class="recipe-photo"><img src="${r.image}" alt="${r.name}" loading="lazy"><span class="recipe-tag">${r.tag}</span><button class="save-button" data-save="${r.id}" aria-label="Save ${r.name}">♡</button></div><div class="recipe-body"><div class="recipe-meta"><span>◷ ${r.time.toUpperCase()}</span><span>${r.level.toUpperCase()}</span></div><h3>${r.name} <span>${r.bn}</span></h3><p>${t(r.desc,r.descBn)}</p><button class="recipe-link" data-open-recipe="${r.id}">${t('View recipe ↗','রেসিপি দেখুন ↗')}</button>${ordersEnabled?'<button class="rr-order-button" data-order-recipe="'+r.id+'">'+t('Order Now via WhatsApp','WhatsApp-এ অর্ডার করুন')+'</button>':''}</div></article>`).join('');
     $('#noResults').hidden=visible.length>0;
     $$('img',grid).forEach(bindImageFallback);
