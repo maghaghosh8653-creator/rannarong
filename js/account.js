@@ -3,6 +3,7 @@
   'use strict';
   const client = window.rannaRongSupabase;
   const loginLink = document.querySelector('.header-login');
+  document.body.classList.add('rr-guest-mode');
   const profile = document.getElementById('accountProfile');
   const avatar = document.getElementById('accountAvatar');
   const initial = document.getElementById('accountInitial');
@@ -14,6 +15,7 @@
   async function renderAccount(user) {
     const email = user && user.email ? user.email : '';
     if (!email) {
+      document.body.classList.add('rr-guest-mode');
       profile.hidden = true;
       if (adminLink) adminLink.hidden = true;
       if (logoutButton) logoutButton.hidden = true;
@@ -24,6 +26,7 @@
       return;
     }
 
+    document.body.classList.remove('rr-guest-mode');
     const metadata = user.user_metadata || {};
     const photoUrl = metadata.avatar_url || metadata.picture || metadata.photo_url || '';
     const shortEmail = email.length > 22 ? email.slice(0, 19) + '…' : email;
