@@ -672,3 +672,7 @@ body.rr-guest-mode .recipe-body .rr-order-button{display:none!important}
   .rr-modal-copy h2{font-size:22px}
   .rr-ingredients,.rr-steps{font-size:13px;line-height:1.6}
 }
+
+
+/* Avoid showing the guest layout while the saved account session is being restored. */
+body.rr-auth-pending{visibility:hidden}
