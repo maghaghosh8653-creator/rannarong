@@ -3,7 +3,7 @@
   'use strict';
   const client = window.rannaRongSupabase;
   const loginLink = document.querySelector('.header-login');
-  document.body.classList.add('rr-guest-mode');
+  document.body.classList.add('rr-guest-mode', 'rr-auth-pending');
   const profile = document.getElementById('accountProfile');
   const avatar = document.getElementById('accountAvatar');
   const initial = document.getElementById('accountInitial');
@@ -20,13 +20,18 @@
       if (adminLink) adminLink.hidden = true;
       if (logoutButton) logoutButton.hidden = true;
       loginLink.hidden = false;
+      document.body.classList.remove('rr-auth-pending');
       avatar.removeAttribute('src');
       avatar.hidden = true;
       initial.hidden = false;
       return;
     }
 
+    // Prevent browser scroll anchoring from jumping to the recipe section when guest-only
+    // sections are restored after the saved session is detected.
+    window.scrollTo(0, 0);
     document.body.classList.remove('rr-guest-mode');
+    document.body.classList.remove('rr-auth-pending');
     const metadata = user.user_metadata || {};
     const photoUrl = metadata.avatar_url || metadata.picture || metadata.photo_url || '';
     const shortEmail = email.length > 22 ? email.slice(0, 19) + '…' : email;
